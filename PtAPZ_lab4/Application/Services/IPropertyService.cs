@@ -1,6 +1,8 @@
-﻿public interface IPropertyService
+﻿using PtAPZ_lab4.Application.DTOs;
+
+public interface IPropertyService
 {
-    Task<IEnumerable<PropertyDto>> SearchAsync(string city);
-    Task CreateListingAsync(CreatePropertyDto dto, int ownerId);
-    Task ApproveListingAsync(int propertyId);
+    Task<IEnumerable<PropertyDto>> SearchAsync(SearchListingsQuery query);
+    Task<string> CreateListingAsync(CreateListingDto dto, int ownerId);
+    Task ApproveListingAsync(string propertyId);
 }

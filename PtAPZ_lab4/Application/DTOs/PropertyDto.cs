@@ -1,6 +1,9 @@
-﻿public class PropertyDto
+﻿namespace PtAPZ_lab4.Application.DTOs
 {
-    public int Id { get; set; }
-    public string Title { get; set; }
-    public decimal Price { get; set; }
+    public class PropertyDto
+    {
+        public string Id { get; set; }
+        public string Title { get; set; }
+        public decimal Price { get; set; }
+    }
 }

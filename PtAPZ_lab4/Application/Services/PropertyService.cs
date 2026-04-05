@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Caching.Memory;
+using PtAPZ_lab4.Application.DTOs;
 using PtAPZ_lab4.Data.Entities;
-using PtAPZ_lab4.Data.Repositories;
 
 public class PropertyService : IPropertyService
 {
@@ -13,13 +13,13 @@ public class PropertyService : IPropertyService
         _cache = cache;
     }
 
-    public async Task<IEnumerable<PropertyDto>> SearchAsync(string city)
+    public async Task<IEnumerable<PropertyDto>> SearchAsync(SearchListingsQuery query)
     {
-        string cacheKey = $"search_{city.ToLower()}";
+        string cacheKey = $"search_{query.City}_{query.PriceMin}_{query.PriceMax}_{query.Rooms}_{query.Page}";
 
         if (!_cache.TryGetValue(cacheKey, out IEnumerable<PropertyDto> cachedResult))
         {
-            var entities = await _repository.SearchPropertiesAsync(city);
+            var entities = await _repository.SearchPropertiesAsync(query);
 
             cachedResult = entities.Select(e => new PropertyDto
             {
@@ -36,21 +36,30 @@ public class PropertyService : IPropertyService
         return cachedResult;
     }
 
-    public async Task CreateListingAsync(CreatePropertyDto dto, int ownerId)
+    public async Task<string> CreateListingAsync(CreateListingDto dto, int ownerId)
     {
+        string newId = "lst_" + Guid.NewGuid().ToString().Substring(0, 6);
+
         var entity = new PropertyEntity
         {
+            Id = newId,
             Title = dto.Title,
-            City = dto.City,
+            Description = dto.Description,
+            PropertyType = dto.PropertyType,
+            City = dto.Address.City,
             Price = dto.Price,
+            Area = dto.Area,
+            Rooms = dto.Rooms,
             OwnerId = ownerId,
-            IsApproved = false
+            Status = "pending"
         };
 
         await _repository.AddPropertyAsync(entity);
+
+        return newId;
     }
 
-    public async Task ApproveListingAsync(int propertyId)
+    public async Task ApproveListingAsync(string propertyId)
     {
         await _repository.ApprovePropertyAsync(propertyId);
     }
